@@ -3,7 +3,16 @@
 A local desktop password manager built with Python, Tkinter and cryptography.
 The application runs offline. It has no account, sync service or telemetry.
 
-## Start on Windows
+## Download for Windows
+
+1. Open [GitHub Releases](https://github.com/Finboex/fbpassmanager/releases).
+2. Under **Assets**, download **PasswordManager.exe** from a release that includes it.
+3. Run the downloaded file. No Python installation or installer is required.
+
+To update, close the app and replace the old executable. Your vaults are stored
+separately in `%APPDATA%\fbpassmanager\vaults`. See the backup instructions below.
+
+## Run from source on Windows
 
 Use Python 3.11 or newer with Tcl/Tk. From PowerShell in this directory:
 
@@ -56,3 +65,20 @@ before saving, but does not lock files across processes.
 
 Run `.\.venv\Scripts\python.exe -m unittest -v`. Tests use temporary files,
 synthetic entries and simulated clipboard operations. Tk tests require a display.
+
+## Build a Windows release
+
+After the source setup above, run these commands from the project folder.
+Install PyInstaller once per virtual environment.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m unittest -v
+.\.venv\Scripts\python.exe -B build_exe.py
+```
+
+Close any running copy before rebuilding. The script includes the Python
+compatibility DLLs when present and keeps intermediate files in a temporary
+directory. Launch `dist\PasswordManager.exe` to check the build. Attach that
+single file to a [new GitHub release](https://github.com/Finboex/fbpassmanager/releases/new)
+for the corresponding source tag. The executable is ignored by Git.
