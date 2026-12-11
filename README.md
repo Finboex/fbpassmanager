@@ -1,43 +1,58 @@
 # fbpassmanager by Finboex
 
-A lightweight, offline desktop password manager written in Python with a Tkinter interface. It stores credentials locally in encrypted vault files so your passwords stay on your own machine without relying on cloud services. Made in visual studio with gemini "auto" model. Planned to make a webapp of this
+A local desktop password manager built with Python, Tkinter and cryptography.
+The application runs offline. It has no account, sync service or telemetry.
 
-## Features
-- **Encrypted Local Storage:** Uses PBKDF2-HMAC-SHA256 key derivation (480,000 iterations) and Fernet encryption to protect saved credentials.
-- **Multi-Vault Support:** Create, rename, and manage multiple separate vaults—each unlocked automatically by its own master password.
-- **Built-In Password Generator:** Generate customizable random passwords (8–128 characters) with uppercase, lowercase, digits, and symbols.
-- **Privacy & Security Safeguards:**
-  - Automatically clears copied passwords from the clipboard after 15 seconds.
-  - Locks the vault and closes the application after 60 seconds of window inactivity.
-- **Organized Local Storage:** Vault files are saved locally in `%APPDATA%\fbpassmanager\vaults`.
+## Start on Windows
 
-## Usage
-- **Windows Executable:** Download `PasswordManager.exe` from the **Releases** page and run it directly.
-- **From Source:**
-  1. Install the dependency:
-     ```bash
-     pip install cryptography
-     ```
-  2. Run the application:
-     ```bash
-     python app.py
-     ```
+Use Python 3.11 or newer with Tcl/Tk. From PowerShell in this directory:
 
-## Screenshots of program
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
+```
 
-- **Interface before making any vaults**
-<img width="885" height="555" alt="image" src="https://github.com/user-attachments/assets/d746b326-0a94-48d7-bfc1-81c16f52cbe6" />
+Package installation may need internet access. For offline installation, supply
+compatible wheels with pip's --no-index and --find-links options.
+On Linux or macOS use .venv/bin/python and ensure Tk is installed.
 
+## Work with vaults
 
-- **Interface after having atleast 1 vault made**
-<img width="884" height="547" alt="image" src="https://github.com/user-attachments/assets/94642b2a-d436-4921-904f-33e7c15e9f95" />
+1. Choose and confirm a unique master passphrase. There is no password reset.
+2. Enter a service, optional username and password. Generate fills the password
+   field using 8–128 characters and at least one of each selected character type.
+   Choose Save to write the change.
+3. Search by service or username. Select a row to copy, reveal, edit or delete.
+   Enter on a row opens the editor. Enter in the password field saves.
+   Delete requires confirmation. Cancel clears the form.
+4. Use New Vault while unlocked to create a separate vault with a different
+   master password. Rename Vault changes the filename. Finish saving edits
+   before switching or renaming.
+5. Lock Vault returns to the unlock screen. Enter a master password to open
+   the first matching file. Checking many files can take a while.
 
-- **UI after logged into your vault**
-<img width="950" height="577" alt="image" src="https://github.com/user-attachments/assets/2881efc9-c29a-4557-9f72-23e2c9ed9729" />
+Revealed passwords hide after 15 seconds or when selection changes. The copy
+buttons request clipboard cleanup after 15 seconds, on lock and on exit if
+the current text still matches. Clipboard history and other applications can
+retain copies. After 60 seconds without activity in the app, it closes and
+discards unsaved edits.
 
-- **Usage of the app**
+## Files and recovery
 
-https://github.com/user-attachments/assets/3ea7b6a9-090e-4951-a298-4ceb3bb115f1
+Windows uses %APPDATA%\fbpassmanager\vaults. Without APPDATA the app uses
+~/.fbpassmanager/vaults. Check whether your operating system syncs that folder.
+Vault filenames are visible. Each vault.dat or vault_*.dat contains a random
+16-byte salt and a Fernet token. The key uses PBKDF2-HMAC-SHA256 with 480,000
+iterations. Existing files use the same format.
 
+Close the app and copy the encrypted files to a separate private location for
+backup. To restore, keep the current files safe first, then copy the backup into
+the vault folder under an unused supported filename. Retain the original master
+password. Avoid editing a vault in two instances. The app checks file metadata
+before saving, but does not lock files across processes.
 
+## Test
 
+Run `.\.venv\Scripts\python.exe -m unittest -v`. Tests use temporary files,
+synthetic entries and simulated clipboard operations. Tk tests require a display.
