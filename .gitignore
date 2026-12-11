@@ -16,3 +16,18 @@ dist/
 # Encrypted vault files (keep local)
 *.dat
 *.tmp
+
+# Local release binaries and packaging output
+*.exe
+*.pkg
+*.pyz
+
+# Local development state
+.dev-team/
+.pytest_cache/
+.coverage
+htmlcov/
+.env
+vaults/
+
+
